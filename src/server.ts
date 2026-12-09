@@ -10,19 +10,20 @@ const PORT = config.port;
 const main = async () => {
 	try {
 		await prisma.$connect();
-		console.log("Connected to the database successfully.");
+		console.log("Connected to the database    successfully.");
 
-		await redisClient.connect();
+		await redisClient.connect()
 		console.log("redis connected successfully");
-
-		await seedSuperAdmin();
-
-		// changed: email check no longer crashes the server
-		transporter
-			.verify()
-			.then(() => console.log("Nodemailer connected successfully"))
-			.catch((err) => console.error("SMTP verify failed:", err.message));
-
+		
+		 await seedSuperAdmin();
+		
+			try {
+			await transporter.verify();
+			console.log("Nodemailer connected successfully");
+		} catch (mailError) {
+			console.error("Nodemailer verify failed (server will still start):", mailError);
+		}
+		
 		app.listen(PORT, () => {
 			console.log(`Server is running on port ${PORT}`);
 		});
@@ -34,6 +35,3 @@ const main = async () => {
 };
 
 main();
-
-// added: lets Vercel find the app
-export default app;
